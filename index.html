@@ -5,481 +5,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1018">
-<title>Tanki Calc — Калькулятор улучшений</title>
+<title>Tanki Calc</title>
 
 <style>
 :root{
   --bg:#0b1018;
   --panel:#141e2b;
-  --panel2:#101925;
   --border:#263548;
   --text:#edf3fa;
   --muted:#8798ad;
   --orange:#ff9638;
-  --orange2:#e97820;
   --blue:#59baff;
   --ruby:#ff7189;
   --green:#51d6a0;
 }
-
-*{
-  box-sizing:border-box;
-}
-
+*{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  padding:30px 16px;
-  background:
-    radial-gradient(ellipse at 50% -20%,#1d3349 0%,transparent 55%),
-    var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+  margin:0;padding:24px 14px;min-height:100vh;
+  background:radial-gradient(ellipse at 50% -20%,#1d3349,transparent 55%),var(--bg);
+  color:var(--text);font-family:Arial,sans-serif;
 }
-
-button,
-input,
-select{
-  font:inherit;
-}
-
-.page{
-  max-width:760px;
-  margin:0 auto;
-}
-
-/* Верхняя панель */
-
-.header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:25px;
-  gap:15px;
-}
-
-.logo{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
+button,input,select{font:inherit}
+.page{max-width:760px;margin:auto}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.logo{display:flex;align-items:center;gap:12px}
 .logo-mark{
-  width:43px;
-  height:43px;
-  display:grid;
-  place-items:center;
-  border-radius:12px;
-  background:linear-gradient(145deg,var(--orange),var(--orange2));
-  color:#17120e;
-  font-size:23px;
-  font-weight:900;
-  box-shadow:0 5px 22px #ff96382b;
+  width:43px;height:43px;display:grid;place-items:center;
+  border-radius:12px;background:linear-gradient(145deg,#ffad4d,#e97820);
+  color:#17120e;font-size:23px;font-weight:900
 }
-
-.logo-name{
-  font-size:21px;
-  font-weight:900;
-  letter-spacing:1px;
+.logo-name{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo-name span{color:var(--orange)}
+.version{padding:7px 11px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:11px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.nav button{
+  min-height:46px;border:1px solid var(--border);border-radius:10px;
+  background:#111b28;color:#aab9ca;font-weight:800;cursor:pointer
 }
-
-.logo-name span{
-  color:var(--orange);
+.nav button.active{background:#713817;border-color:var(--orange);color:white}
+.intro{margin-bottom:24px}
+.intro h1{margin:0;font-size:29px}
+.intro p{margin:9px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.calculator,.game-panel{
+  overflow:hidden;background:linear-gradient(145deg,#172332,#121c29);
+  border:1px solid var(--border);border-radius:19px;
+  box-shadow:0 18px 55px #00000035
 }
-
-.version{
-  padding:7px 11px;
-  border:1px solid var(--border);
-  border-radius:20px;
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-}
-
-/* Заголовок */
-
-.intro{
-  margin-bottom:24px;
-}
-
-.intro h1{
-  margin:0;
-  font-size:29px;
-  line-height:1.2;
-  letter-spacing:-.7px;
-}
-
-.intro p{
-  margin:9px 0 0;
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.5;
-}
-
-/* Основная карточка */
-
-.calculator{
-  overflow:hidden;
-  background:linear-gradient(145deg,#172332,#121c29);
-  border:1px solid var(--border);
-  border-radius:19px;
-  box-shadow:0 18px 55px #00000035;
-}
-
 .card-head{
-  padding:20px 23px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
+  padding:20px 23px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px
 }
-
-.card-title{
-  font-size:16px;
-  font-weight:800;
-}
-
-.card-subtitle{
-  margin-top:5px;
-  color:var(--muted);
-  font-size:12px;
-}
-
-.status{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  color:var(--green);
-  font-size:11px;
-  white-space:nowrap;
-}
-
-.status-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:var(--green);
-  box-shadow:0 0 9px #51d6a080;
-}
-
-.card-body{
-  padding:22px 23px;
-}
-
-/* Поля */
-
+.card-title{font-size:16px;font-weight:800}
+.card-subtitle{margin-top:5px;color:var(--muted);font-size:12px}
+.status{display:flex;align-items:center;gap:7px;color:var(--green);font-size:11px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.card-body{padding:22px 23px}
 .section-label{
-  display:block;
-  margin:0 0 10px;
-  color:#b8c7d8;
-  font-size:12px;
-  font-weight:700;
-  letter-spacing:.5px;
-  text-transform:uppercase;
+  display:block;margin:0 0 10px;color:#b8c7d8;
+  font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase
 }
-
-.field{
-  margin-bottom:21px;
+.field{margin-bottom:21px}
+select,input{
+  width:100%;min-height:48px;padding:0 14px;
+  border:1px solid #35465b;border-radius:10px;
+  outline:none;background:#0e1723;color:var(--text);font-size:15px
 }
-
-select,
-input{
-  width:100%;
-  min-height:48px;
-  padding:0 14px;
-  border:1px solid #35465b;
-  border-radius:10px;
-  outline:none;
-  background:#0e1723;
-  color:var(--text);
-  font-size:15px;
-  transition:border-color .2s,box-shadow .2s;
-}
-
-select:focus,
-input:focus{
-  border-color:var(--orange);
-  box-shadow:0 0 0 3px #ff96381c;
-}
-
-select{
-  cursor:pointer;
-}
-
-input{
-  appearance:textfield;
-}
-
-input::-webkit-inner-spin-button,
-input::-webkit-outer-spin-button{
-  appearance:none;
-}
-
-/* Категории */
-
-.category-switch{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-bottom:23px;
-}
-
+select:focus,input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff96381c}
+select{cursor:pointer}
+input{appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none}
+.category-switch,.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.category-switch{margin-bottom:23px}
 .category-option{
-  min-height:49px;
-  border:1px solid #35465b;
-  border-radius:10px;
-  background:#0e1723;
-  color:#aab9ca;
-  font-weight:700;
-  cursor:pointer;
-  transition:.2s;
+  min-height:49px;border:1px solid #35465b;border-radius:10px;
+  background:#0e1723;color:#aab9ca;font-weight:700;cursor:pointer
 }
-
-.category-option.active{
-  color:#fff;
-  border-color:var(--orange);
-  background:linear-gradient(135deg,#a84f1d,#713817);
-  box-shadow:0 4px 18px #ff96381c;
-}
-
-/* Сетка полей */
-
-.grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
-}
-
-.grid .field{
-  min-width:0;
-}
-
-/* Разделитель */
-
-.section-divider{
-  height:1px;
-  background:var(--border);
-  margin:5px 0 22px;
-}
-
-/* Скидка */
-
-.discount-wrap{
-  position:relative;
-}
-
-.discount-wrap input{
-  padding-right:45px;
-}
-
-.percent{
-  position:absolute;
-  right:15px;
-  top:15px;
-  color:var(--orange);
-  font-weight:800;
-}
-
-/* Кнопка */
-
+.category-option.active{color:#fff;border-color:var(--orange);background:linear-gradient(135deg,#a84f1d,#713817)}
+.grid .field{min-width:0}
+.section-divider{height:1px;background:var(--border);margin:5px 0 22px}
+.discount-wrap{position:relative}
+.discount-wrap input{padding-right:45px}
+.percent{position:absolute;right:15px;top:15px;color:var(--orange);font-weight:800}
 .calculate-button{
-  width:100%;
-  min-height:54px;
-  margin-top:4px;
-  border:0;
-  border-radius:11px;
-  background:linear-gradient(135deg,#ffad4d,#f07825);
-  color:#20140b;
-  font-size:15px;
-  font-weight:900;
-  letter-spacing:.3px;
-  cursor:pointer;
-  box-shadow:0 7px 22px #f0782530;
-  transition:transform .15s,filter .15s;
+  width:100%;min-height:54px;margin-top:4px;border:0;border-radius:11px;
+  background:linear-gradient(135deg,#ffad4d,#f07825);color:#20140b;
+  font-size:15px;font-weight:900;cursor:pointer
 }
-
-.calculate-button:hover{
-  filter:brightness(1.08);
-  transform:translateY(-1px);
-}
-
-.calculate-button:active{
-  transform:translateY(1px);
-}
-
-/* Результат */
-
 .result{
-  margin-top:20px;
-  padding:20px;
-  border:1px solid #34465b;
-  border-radius:14px;
-  background:
-    radial-gradient(ellipse at 100% 0%,#263d5433,transparent 65%),
-    #0d1621;
+  margin-top:20px;padding:20px;border:1px solid #34465b;border-radius:14px;
+  background:radial-gradient(ellipse at 100% 0%,#263d5433,transparent 65%),#0d1621
 }
+.result-heading{display:flex;justify-content:space-between;margin-bottom:17px}
+.result-title{font-size:14px;font-weight:800}
+.result-tag{color:var(--green);font-size:10px;font-weight:700}
+.result-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid #253345}
+.result-label{display:flex;align-items:center;gap:10px;color:#b9c8d8;font-size:14px}
+.currency-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;font-size:18px}
+.crystal-icon{color:var(--blue);background:#59baff17}
+.ruby-icon{color:var(--ruby);background:#ff718917}
+.result-value{font-size:23px;font-weight:900;font-variant-numeric:tabular-nums}
+.crystal-value{color:var(--blue)}
+.ruby-value{color:var(--ruby)}
+.note{margin-top:15px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
+.footer{padding:19px 10px 0;color:#64758a;font-size:11px;line-height:1.6;text-align:center}
+.hidden{display:none!important}
 
-.result-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-bottom:17px;
+/* Tanki Jump */
+.game-body{padding:18px}
+.game-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:14px
 }
-
-.result-title{
-  font-size:14px;
-  font-weight:800;
+.game-score-label{font-size:11px;color:var(--muted);text-transform:uppercase}
+.game-score{font-size:24px;font-weight:900;color:var(--orange);margin-top:3px}
+.game-best{text-align:right}
+.game-best strong{display:block;color:var(--blue);font-size:18px;margin-top:3px}
+.game-wrap{
+  position:relative;max-width:420px;margin:auto;overflow:hidden;
+  border:1px solid #34465b;border-radius:14px;background:#0b1420;
+  touch-action:pan-y
 }
-
-.result-tag{
-  color:var(--green);
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:.8px;
-  text-transform:uppercase;
+#gameCanvas{display:block;width:100%;height:auto;aspect-ratio:360/560}
+.game-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:25px;background:#07101bd9
 }
-
-.result-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:14px 0;
-  border-top:1px solid #253345;
+.game-overlay h2{font-size:30px;margin:0 0 10px;color:var(--orange)}
+.game-overlay p{max-width:260px;color:#bdc9d8;font-size:14px;line-height:1.5}
+.game-start{
+  margin-top:12px;padding:14px 30px;border:0;border-radius:10px;
+  background:linear-gradient(135deg,#ffad4d,#f07825);
+  color:#21150c;font-weight:900;cursor:pointer
 }
-
-.result-label{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  color:#b9c8d8;
-  font-size:14px;
+.game-controls{
+  display:flex;justify-content:space-between;gap:20px;
+  max-width:420px;margin:14px auto 0
 }
-
-.currency-icon{
-  width:34px;
-  height:34px;
-  display:grid;
-  place-items:center;
-  border-radius:9px;
-  font-size:18px;
-  font-weight:900;
+.control-button{
+  width:48%;height:58px;border:1px solid #40536a;border-radius:12px;
+  background:#1b2b3d;color:white;font-size:24px;font-weight:900;
+  touch-action:none;user-select:none
 }
-
-.crystal-icon{
-  color:var(--blue);
-  background:#59baff17;
-}
-
-.ruby-icon{
-  color:var(--ruby);
-  background:#ff718917;
-}
-
-.result-value{
-  font-size:23px;
-  font-weight:900;
-  font-variant-numeric:tabular-nums;
-}
-
-.crystal-value{
-  color:var(--blue);
-}
-
-.ruby-value{
-  color:var(--ruby);
-}
-
-.note{
-  margin-top:15px;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-  text-align:center;
-}
-
-/* Нижняя часть */
-
-.footer{
-  padding:19px 10px 0;
-  color:#64758a;
-  font-size:11px;
-  line-height:1.6;
-  text-align:center;
-}
-
-/* Мобильная версия */
-
+.control-button:active{background:#713817;border-color:var(--orange)}
+.game-help{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin-top:13px}
+.game-footer{text-align:center;color:#718197;font-size:11px;margin-top:18px}
 @media(max-width:520px){
-  body{
-    padding:17px 11px;
-  }
-
-  .header{
-    margin-bottom:23px;
-  }
-
-  .logo-name{
-    font-size:18px;
-  }
-
-  .logo-mark{
-    width:39px;
-    height:39px;
-  }
-
-  .intro h1{
-    font-size:25px;
-  }
-
-  .intro p{
-    font-size:13px;
-  }
-
-  .card-head{
-    padding:17px;
-  }
-
-  .card-body{
-    padding:17px;
-  }
-
-  .grid{
-    gap:10px;
-  }
-
-  .section-label{
-    font-size:11px;
-  }
-
-  select,
-  input{
-    min-height:46px;
-    padding-left:10px;
-    font-size:14px;
-  }
-
-  .result{
-    padding:16px;
-  }
-
-  .result-value{
-    font-size:20px;
-  }
+  body{padding:17px 11px}
+  .logo-name{font-size:18px}
+  .logo-mark{width:39px;height:39px}
+  .intro h1{font-size:25px}
+  .card-head{padding:17px}
+  .card-body{padding:17px}
+  .grid{gap:10px}
+  .section-label{font-size:11px}
+  select,input{min-height:46px;padding-left:10px;font-size:14px}
+  .result{padding:16px}
+  .result-value{font-size:20px}
+  .game-body{padding:13px}
 }
-
 @media(max-width:350px){
-  .grid{
-    grid-template-columns:1fr;
-    gap:0;
-  }
-
-  .version{
-    display:none;
-  }
+  .grid{grid-template-columns:1fr;gap:0}
+  .version{display:none}
 }
 </style>
 </head>
@@ -487,43 +174,40 @@ input::-webkit-outer-spin-button{
 <body>
 <div class="page">
 
-  <header class="header">
-    <div class="logo">
-      <div class="logo-mark">T</div>
-      <div class="logo-name">TANKI <span>CALC</span></div>
-    </div>
-    <div class="version">Upgrade calculator</div>
-  </header>
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">T</div>
+    <div class="logo-name">TANKI <span>CALC</span></div>
+  </div>
+  <div class="version">Tanki Online</div>
+</header>
 
-  <section class="intro">
+<nav class="nav">
+  <button id="calcTab" class="active">◈ Калькулятор</button>
+  <button id="gameTab">🎮 Tanki Jump</button>
+</nav>
+
+<!-- КАЛЬКУЛЯТОР -->
+<section id="calculatorSection">
+  <div class="intro">
     <h1>Калькулятор улучшений</h1>
     <p>Рассчитай стоимость прокачки оборудования в Tanki Online.</p>
-  </section>
+  </div>
 
   <main class="calculator">
-
     <div class="card-head">
       <div>
         <div class="card-title">Настройка улучшения</div>
         <div class="card-subtitle">Выбери оборудование и уровень прокачки</div>
       </div>
-      <div class="status">
-        <span class="status-dot"></span>
-        Готов к расчёту
-      </div>
+      <div class="status"><span class="status-dot"></span> Готов к расчёту</div>
     </div>
 
     <div class="card-body">
-
       <label class="section-label">Категория оборудования</label>
-
       <div class="category-switch">
-        <button type="button" class="category-option active" id="hullButton">
-          ◈ Корпуса
-        </button>
-        <button type="button" class="category-option" id="weaponButton">
-          ⚙ Пушки
-        </button>
+        <button type="button" class="category-option active" id="hullButton">◈ Корпуса</button>
+        <button type="button" class="category-option" id="weaponButton">⚙ Пушки</button>
       </div>
 
       <div class="field">
@@ -532,7 +216,6 @@ input::-webkit-outer-spin-button{
       </div>
 
       <div class="section-divider"></div>
-
       <label class="section-label">Диапазон модификаций</label>
 
       <div class="grid">
@@ -540,7 +223,6 @@ input::-webkit-outer-spin-button{
           <label class="section-label" for="fromMk">От модификации</label>
           <select id="fromMk"></select>
         </div>
-
         <div class="field">
           <label class="section-label" for="toMk">До модификации</label>
           <select id="toMk"></select>
@@ -548,13 +230,11 @@ input::-webkit-outer-spin-button{
       </div>
 
       <label class="section-label">Диапазон шагов</label>
-
       <div class="grid">
         <div class="field">
           <label class="section-label" for="fromStep">Начальный шаг</label>
           <select id="fromStep"></select>
         </div>
-
         <div class="field">
           <label class="section-label" for="toStep">Конечный шаг</label>
           <select id="toStep"></select>
@@ -571,276 +251,476 @@ input::-webkit-outer-spin-button{
         </div>
       </div>
 
-      <button class="calculate-button" id="calculate">
-        РАССЧИТАТЬ СТОИМОСТЬ →
-      </button>
+      <button class="calculate-button" id="calculate">РАССЧИТАТЬ СТОИМОСТЬ →</button>
 
       <section class="result">
         <div class="result-heading">
           <div class="result-title">Стоимость улучшений</div>
-          <div class="result-tag">Итог</div>
+          <div class="result-tag">ИТОГ</div>
         </div>
-
         <div class="result-row">
-          <div class="result-label">
-            <div class="currency-icon crystal-icon">◆</div>
-            <span>Кристаллы</span>
-          </div>
+          <div class="result-label"><div class="currency-icon crystal-icon">◆</div>Кристаллы</div>
           <div class="result-value crystal-value" id="crystals">0</div>
         </div>
-
         <div class="result-row">
-          <div class="result-label">
-            <div class="currency-icon ruby-icon">♦</div>
-            <span>Рубины</span>
-          </div>
+          <div class="result-label"><div class="currency-icon ruby-icon">♦</div>Рубины</div>
           <div class="result-value ruby-value" id="rubies">0</div>
         </div>
       </section>
-
-      <div class="note" id="note">
-        Выбери оборудование и диапазон улучшений.
-      </div>
-
+      <div class="note" id="note">Выбери оборудование и диапазон улучшений.</div>
     </div>
   </main>
+</section>
 
-  <footer class="footer">
-    TANKI CALC · Калькулятор стоимости улучшений<br>
-    Расчёты основаны на таблицах цен оборудования.
-  </footer>
+<!-- ИГРА -->
+<section id="gameSection" class="hidden">
+  <div class="intro">
+    <h1>Tanki Jump</h1>
+    <p>Запрыгни как можно выше! Не дай танку упасть.</p>
+  </div>
 
+  <main class="game-panel">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Мини-игра</div>
+        <div class="card-subtitle">Бесконечный подъём на платформах</div>
+      </div>
+      <div class="status"><span class="status-dot"></span> Играй</div>
+    </div>
+
+    <div class="game-body">
+      <div class="game-top">
+        <div>
+          <div class="game-score-label">Текущий счёт</div>
+          <div class="game-score" id="score">0</div>
+        </div>
+        <div class="game-best">
+          <div class="game-score-label">Рекорд</div>
+          <strong id="bestScore">0</strong>
+        </div>
+      </div>
+
+      <div class="game-wrap">
+        <canvas id="gameCanvas" width="720" height="1120"></canvas>
+        <div class="game-overlay" id="gameOverlay">
+          <h2 id="overlayTitle">TANKI JUMP</h2>
+          <p id="overlayText">Прыгай по платформам, управляй танком и постарайся установить рекорд!</p>
+          <button class="game-start" id="startGame">ИГРАТЬ</button>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <button class="control-button" id="leftButton">←</button>
+        <button class="control-button" id="rightButton">→</button>
+      </div>
+      <div class="game-help">
+        Компьютер: ← → или A / D<br>
+        Телефон: удерживай кнопки движения
+      </div>
+      <div class="game-footer">TANKI JUMP · MINI GAME</div>
+    </div>
+  </main>
+</section>
+
+<footer class="footer">
+  TANKI CALC · Калькулятор улучшений и мини-игра
+</footer>
 </div>
 
 <script>
-// Все цены указаны в порядке:
-// [кристаллы, рубины].
+// =========================
+// ЦЕНЫ КОРПУСОВ И ПУШЕК
+// =========================
 
-// Общий прайс корпусов на основе Васпа.
 const hullPrices = {
-  1: [[100,10],[1000,100],[1900,190]],
-  2: [[1000,50],[2000,100],[3000,150],[4000,200],[5000,250]],
-  3: [[1000,25],[1930,75],[2860,125],[3790,175],[4710,225],[5640,275],[6570,325],[7500,375]],
-  4: [[1000,50],[2110,106],[3220,161],[4330,217],[5440,272],[6560,328],[7670,383],[8780,439],[9890,494],[11000,550]],
-  5: [[1000,50],[2400,120],[3800,190],[5200,260],[6600,330],[8000,400],[9400,470],[10800,540],[12200,610],[13600,680],[15000,750]],
-  6: [[3000,150],[4410,218],[5820,286],[7230,355],[8640,423],[10050,491],[11450,559],[12860,627],[14270,695],[15680,764],[17090,832],[18500,900]],
-  7: [[5000,125],[6520,163],[8030,201],[9550,239],[11060,277],[12580,314],[14090,352],[15610,390],[17130,428],[18640,466],[20160,504],[21670,542],[23190,580],[24710,618],[26220,656],[27740,693],[29250,731],[30770,769],[32280,807],[33800,845]]
+  1:[[100,10],[1000,100],[1900,190]],
+  2:[[1000,50],[2000,100],[3000,150],[4000,200],[5000,250]],
+  3:[[1000,25],[1930,75],[2860,125],[3790,175],[4710,225],[5640,275],[6570,325],[7500,375]],
+  4:[[1000,50],[2110,106],[3220,161],[4330,217],[5440,272],[6560,328],[7670,383],[8780,439],[9890,494],[11000,550]],
+  5:[[1000,50],[2400,120],[3800,190],[5200,260],[6600,330],[8000,400],[9400,470],[10800,540],[12200,610],[13600,680],[15000,750]],
+  6:[[3000,150],[4410,218],[5820,286],[7230,355],[8640,423],[10050,491],[11450,559],[12860,627],[14270,695],[15680,764],[17090,832],[18500,900]],
+  7:[[5000,125],[6520,163],[8030,201],[9550,239],[11060,277],[12580,314],[14090,352],[15610,390],[17130,428],[18640,466],[20160,504],[21670,542],[23190,580],[24710,618],[26220,656],[27740,693],[29250,731],[30770,769],[32280,807],[33800,845]]
 };
 
-// Общий прайс пушек на основе Огнемёта.
 const weaponPrices = {
-  1: [[100,10],[1000,100],[1900,190]],
-  2: [[1000,50],[2000,100],[3000,150],[4000,200],[5000,250]],
-  3: [[1000,50],[2140,107],[3290,164],[4430,221],[5570,279],[6710,336],[7860,393],[9000,450]],
-  4: [[1000,50],[2330,117],[3670,183],[5000,250],[6330,317],[7670,383],[9000,450],[10330,517],[11670,583],[13000,650]],
-  5: [[1000,50],[2800,140],[4600,230],[6400,320],[8200,410],[10000,500],[11800,590],[13600,680],[15400,770],[17200,860],[19000,950]],
-  6: [[3000,150],[4730,236],[6450,323],[8180,409],[9910,495],[11640,582],[13360,668],[15090,755],[16820,841],[18550,927],[20270,1014],[22000,1100]],
-  7: [[5000,125],[6870,172],[8750,219],[10620,266],[12490,312],[14370,359],[16240,406],[18120,453],[19990,500],[21860,547],[23740,593],[25610,640],[27480,687],[29360,734],[31230,781],[33110,828],[34980,874],[36850,921],[38730,968],[40600,1015]]
+  1:[[100,10],[1000,100],[1900,190]],
+  2:[[1000,50],[2000,100],[3000,150],[4000,200],[5000,250]],
+  3:[[1000,50],[2140,107],[3290,164],[4430,221],[5570,279],[6710,336],[7860,393],[9000,450]],
+  4:[[1000,50],[2330,117],[3670,183],[5000,250],[6330,317],[7670,383],[9000,450],[10330,517],[11670,583],[13000,650]],
+  5:[[1000,50],[2800,140],[4600,230],[6400,320],[8200,410],[10000,500],[11800,590],[13600,680],[15400,770],[17200,860],[19000,950]],
+  6:[[3000,150],[4730,236],[6450,323],[8180,409],[9910,495],[11640,582],[13360,668],[15090,755],[16820,841],[18550,927],[20270,1014],[22000,1100]],
+  7:[[5000,125],[6870,172],[8750,219],[10620,266],[12490,312],[14370,359],[16240,406],[18120,453],[19990,500],[21860,547],[23740,593],[25610,640],[27480,687],[29360,734],[31230,781],[33110,828],[34980,874],[36850,921],[38730,968],[40600,1015]]
 };
 
-// Названия оборудования.
-const hullNames = [
-  "Васп",
-  "Хоппер",
-  "Хорнет",
-  "Викинг",
-  "Крусейдер",
-  "Хантер",
-  "Паладин",
-  "Диктатор",
-  "Титан",
-  "Арес",
-  "Мамонт"
+const hullNames=[
+  "Васп","Хоппер","Хорнет","Викинг","Крусейдер","Хантер",
+  "Паладин","Диктатор","Титан","Арес","Мамонт"
 ];
 
-const weaponNames = [
-  "Огнемёт",
-  "Фриз",
-  "Изида",
-  "Тесла",
-  "Молот",
-  "Твинс",
-  "Рикошет",
-  "Смоки",
-  "Вулкан",
-  "Страйкер",
-  "Гром",
-  "Цунами",
-  "Скорпион",
-  "Магнум",
-  "Рельса",
-  "Гаусс",
-  "Шафт"
+const weaponNames=[
+  "Огнемёт","Фриз","Изида","Тесла","Молот","Твинс","Рикошет",
+  "Смоки","Вулкан","Страйкер","Гром","Цунами","Скорпион",
+  "Магнум","Рельса","Гаусс","Шафт"
 ];
 
-// Формируем общую базу цен.
-const prices = {
-  hull: Object.fromEntries(
-    hullNames.map(name => [name, hullPrices])
-  ),
-  weapon: Object.fromEntries(
-    weaponNames.map(name => [name, weaponPrices])
-  )
+const prices={
+  hull:Object.fromEntries(hullNames.map(name=>[name,hullPrices])),
+  weapon:Object.fromEntries(weaponNames.map(name=>[name,weaponPrices]))
 };
 
-const $ = id => document.getElementById(id);
-
-const category = {value:"hull"};
-const item = $("item");
-const fromMk = $("fromMk");
-const toMk = $("toMk");
-const fromStep = $("fromStep");
-const toStep = $("toStep");
-
-const hullButton = $("hullButton");
-const weaponButton = $("weaponButton");
+const $=id=>document.getElementById(id);
+const category={value:"hull"};
+const item=$("item");
+const fromMk=$("fromMk");
+const toMk=$("toMk");
+const fromStep=$("fromStep");
+const toStep=$("toStep");
 
 function setCategory(value){
-  category.value = value;
-
-  hullButton.classList.toggle("active",value==="hull");
-  weaponButton.classList.toggle("active",value==="weapon");
-
+  category.value=value;
+  $("hullButton").classList.toggle("active",value==="hull");
+  $("weaponButton").classList.toggle("active",value==="weapon");
   fillItems();
 }
 
-hullButton.addEventListener("click",()=>setCategory("hull"));
-weaponButton.addEventListener("click",()=>setCategory("weapon"));
-
 function fillItems(){
-  item.innerHTML = "";
-
-  Object.keys(prices[category.value]).forEach(name => {
-    item.add(new Option(name,name));
-  });
-
+  item.innerHTML="";
+  Object.keys(prices[category.value]).forEach(name=>item.add(new Option(name,name)));
   fillMods();
 }
 
 function fillMods(){
-  const data = prices[category.value][item.value];
-
-  const mods = Object.keys(data)
-    .map(Number)
-    .sort((a,b)=>a-b);
-
-  fromMk.innerHTML = "";
-  toMk.innerHTML = "";
-
+  const data=prices[category.value][item.value];
+  const mods=Object.keys(data).map(Number).sort((a,b)=>a-b);
+  fromMk.innerHTML="";
+  toMk.innerHTML="";
   mods.forEach(m=>{
     fromMk.add(new Option("МК"+m,m));
     toMk.add(new Option("МК"+m,m));
   });
-
-  fromMk.value = mods[0];
-  toMk.value = mods[mods.length-1];
-
+  fromMk.value=mods[0];
+  toMk.value=mods[mods.length-1];
   fillSteps();
 }
 
 function fillSteps(){
-  const data = prices[category.value][item.value];
-
-  const a = data[fromMk.value] || [];
-  const b = data[toMk.value] || [];
-
-  fromStep.innerHTML = "";
-  toStep.innerHTML = "";
-
-  for(let i=0;i<=a.length;i++){
-    fromStep.add(
-      new Option(i===0?"До улучшений":"Шаг "+i,i)
-    );
-  }
-
-  for(let i=0;i<=b.length;i++){
-    toStep.add(
-      new Option(i===0?"До улучшений":"Шаг "+i,i)
-    );
-  }
-
-  fromStep.value = 0;
-  toStep.value = b.length;
+  const data=prices[category.value][item.value];
+  const a=data[fromMk.value]||[];
+  const b=data[toMk.value]||[];
+  fromStep.innerHTML="";
+  toStep.innerHTML="";
+  for(let i=0;i<=a.length;i++)fromStep.add(new Option(i===0?"До улучшений":"Шаг "+i,i));
+  for(let i=0;i<=b.length;i++)toStep.add(new Option(i===0?"До улучшений":"Шаг "+i,i));
+  fromStep.value=0;
+  toStep.value=b.length;
 }
 
 function calculate(){
-  const data = prices[category.value][item.value];
+  const data=prices[category.value][item.value];
+  const startMk=Number(fromMk.value);
+  const endMk=Number(toMk.value);
+  const startStep=Number(fromStep.value);
+  const endStep=Number(toStep.value);
+  const discount=Math.max(0,Math.min(100,Number($("discount").value)||0));
+  const mods=Object.keys(data).map(Number).sort((a,b)=>a-b);
+  const startIndex=mods.indexOf(startMk);
+  const endIndex=mods.indexOf(endMk);
 
-  const startMk = Number(fromMk.value);
-  const endMk = Number(toMk.value);
-
-  const startStep = Number(fromStep.value);
-  const endStep = Number(toStep.value);
-
-  const discount = Math.max(
-    0,
-    Math.min(100,Number($("discount").value)||0)
-  );
-
-  const mods = Object.keys(data)
-    .map(Number)
-    .sort((a,b)=>a-b);
-
-  const startIndex = mods.indexOf(startMk);
-  const endIndex = mods.indexOf(endMk);
-
-  if(
-    endIndex < startIndex ||
-    (startMk===endMk && endStep<startStep)
-  ){
-    $("note").textContent =
-      "Конечный уровень должен быть выше начального.";
+  if(endIndex<startIndex||(startMk===endMk&&endStep<startStep)){
+    $("note").textContent="Конечный уровень должен быть выше начального.";
     return;
   }
 
-  let crystals = 0;
-  let rubies = 0;
+  let crystals=0,rubies=0;
 
   mods.forEach((mk,index)=>{
-    if(index<startIndex || index>endIndex) return;
-
-    const steps = data[mk];
-
-    steps.forEach((price,i)=>{
-      const step = i+1;
-
-      const include =
-        (index===startIndex && index===endIndex)
-          ? step>startStep && step<=endStep
-          : (
-              index===startIndex
-                ? step>startStep
-                : index===endIndex
-                  ? step<=endStep
-                  : true
-            );
-
-      if(include){
-        crystals += price[0];
-        rubies += price[1];
-      }
+    if(index<startIndex||index>endIndex)return;
+    data[mk].forEach((price,i)=>{
+      const step=i+1;
+      const include=(index===startIndex&&index===endIndex)
+        ?step>startStep&&step<=endStep
+        :(index===startIndex
+          ?step>startStep
+          :index===endIndex
+            ?step<=endStep
+            :true);
+      if(include){crystals+=price[0];rubies+=price[1];}
     });
   });
 
-  crystals = Math.round(crystals*(1-discount/100));
-  rubies = Math.round(rubies*(1-discount/100));
-
-  $("crystals").textContent =
-    crystals.toLocaleString("ru-RU");
-
-  $("rubies").textContent =
-    rubies.toLocaleString("ru-RU");
-
-  $("note").textContent =
-    "Расчёт выполнен. Скидка: "+discount+"%.";
+  crystals=Math.round(crystals*(1-discount/100));
+  rubies=Math.round(rubies*(1-discount/100));
+  $("crystals").textContent=crystals.toLocaleString("ru-RU");
+  $("rubies").textContent=rubies.toLocaleString("ru-RU");
+  $("note").textContent="Расчёт выполнен. Скидка: "+discount+"%.";
 }
 
+$("hullButton").addEventListener("click",()=>setCategory("hull"));
+$("weaponButton").addEventListener("click",()=>setCategory("weapon"));
 item.addEventListener("change",fillMods);
 fromMk.addEventListener("change",fillSteps);
 toMk.addEventListener("change",fillSteps);
 $("calculate").addEventListener("click",calculate);
-
 fillItems();
+
+// =========================
+// ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ
+// =========================
+
+$("calcTab").addEventListener("click",()=>{
+  $("calculatorSection").classList.remove("hidden");
+  $("gameSection").classList.add("hidden");
+  $("calcTab").classList.add("active");
+  $("gameTab").classList.remove("active");
+});
+
+$("gameTab").addEventListener("click",()=>{
+  $("calculatorSection").classList.add("hidden");
+  $("gameSection").classList.remove("hidden");
+  $("gameTab").classList.add("active");
+  $("calcTab").classList.remove("active");
+  drawGame();
+});
+
+// =========================
+// TANKI JUMP
+// =========================
+
+const canvas=$("gameCanvas");
+const ctx=canvas.getContext("2d");
+const W=360,H=560;
+
+let player;
+let platforms=[];
+let score=0;
+let best=Number(localStorage.getItem("tankiJumpBest")||0);
+let running=false;
+let gameOver=false;
+let lastTime=0;
+let animationId=0;
+let left=false,right=false;
+
+$("bestScore").textContent=best;
+
+function makePlatform(y,x){
+  return {x:x??Math.random()*(W-75),y,w:65,h:12};
+}
+
+function resetGame(){
+  score=0;
+  $("score").textContent="0";
+  player={x:164,y:450,w:32,h:28,vy:-650};
+  platforms=[makePlatform(490,145)];
+  for(let y=410;y>=-30;y-=78){
+    platforms.push(makePlatform(y));
+  }
+  gameOver=false;
+}
+
+function startGame(){
+  cancelAnimationFrame(animationId);
+  resetGame();
+  running=true;
+  $("gameOverlay").classList.add("hidden");
+  lastTime=performance.now();
+  animationId=requestAnimationFrame(loop);
+}
+
+function endGame(){
+  running=false;
+  gameOver=true;
+  cancelAnimationFrame(animationId);
+
+  if(score>best){
+    best=score;
+    localStorage.setItem("tankiJumpBest",best);
+    $("bestScore").textContent=best;
+  }
+
+  $("overlayTitle").textContent="ИГРА ОКОНЧЕНА";
+  $("overlayText").textContent="Твой результат: "+score+" очков. Попробуй побить свой рекорд!";
+  $("startGame").textContent="ИГРАТЬ СНОВА";
+  $("gameOverlay").classList.remove("hidden");
+  drawGame();
+}
+
+function update(dt){
+  const speed=310;
+  if(left)player.x-=speed*dt;
+  if(right)player.x+=speed*dt;
+
+  if(player.x>W)player.x=-player.w;
+  if(player.x+player.w<0)player.x=W;
+
+  const oldBottom=player.y+player.h;
+  player.vy+=1450*dt;
+  player.y+=player.vy*dt;
+
+  // Приземление на платформы
+  if(player.vy>0){
+    for(const p of platforms){
+      if(oldBottom<=p.y+5 &&
+         player.y+player.h>=p.y &&
+         player.x+player.w>p.x &&
+         player.x<p.x+p.w){
+        player.y=p.y-player.h;
+        player.vy=-650;
+        break;
+      }
+    }
+  }
+
+  // Прокрутка камеры вверх
+  if(player.y<220){
+    const shift=220-player.y;
+    player.y=220;
+    platforms.forEach(p=>p.y+=shift);
+    score+=Math.floor(shift);
+    $("score").textContent=score;
+  }
+
+  // Удаляем платформы снизу
+  platforms=platforms.filter(p=>p.y<H+20);
+
+  // Добавляем платформы сверху
+  let highest=Math.min(...platforms.map(p=>p.y));
+  while(highest> -20){
+    highest-=78+Math.random()*18;
+    const maxJump=75;
+    const x=Math.random()*(W-75);
+    platforms.push(makePlatform(highest,x));
+  }
+
+  if(player.y>H+30)endGame();
+}
+
+function drawTank(x,y){
+  ctx.save();
+  ctx.translate(x,y);
+
+  // Гусеницы
+  ctx.fillStyle="#263b4d";
+  ctx.fillRect(0,12,32,14);
+  ctx.fillStyle="#526a7c";
+  ctx.fillRect(2,14,28,9);
+
+  // Корпус
+  ctx.fillStyle="#e97825";
+  ctx.beginPath();
+  ctx.moveTo(5,11);ctx.lineTo(9,3);ctx.lineTo(25,3);
+  ctx.lineTo(29,11);ctx.lineTo(26,21);ctx.lineTo(6,21);
+  ctx.closePath();ctx.fill();
+
+  // Башня
+  ctx.fillStyle="#ffb24d";
+  ctx.fillRect(11,5,11,9);
+
+  // Ствол
+  ctx.fillStyle="#d8e4ed";
+  ctx.fillRect(15,0,4,9);
+
+  // Детали
+  ctx.fillStyle="#fff0cf";
+  ctx.fillRect(13,7,3,3);
+  ctx.fillRect(19,7,3,3);
+
+  // Колёса
+  ctx.fillStyle="#9aa9b6";
+  for(let i=0;i<4;i++){
+    ctx.beginPath();ctx.arc(5+i*7,19,2.4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawGame(){
+  ctx.save();
+  ctx.scale(2,2);
+
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#10263a");
+  bg.addColorStop(1,"#09131f");
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Звёзды
+  ctx.fillStyle="#b9dfff";
+  for(let i=0;i<45;i++){
+    const x=(i*83+17)%W;
+    const y=(i*137+23)%H;
+    ctx.globalAlpha=.25+(i%4)*.12;
+    ctx.fillRect(x,y,2,2);
+  }
+  ctx.globalAlpha=1;
+
+  // Платформы
+  platforms.forEach(p=>{
+    ctx.fillStyle="#284d5b";
+    ctx.fillRect(p.x,p.y,p.w,p.h);
+    ctx.fillStyle="#54d6a0";
+    ctx.fillRect(p.x,p.y,p.w,4);
+    ctx.fillStyle="#17313d";
+    ctx.fillRect(p.x+5,p.y+6,p.w-10,3);
+  });
+
+  // Танк
+  if(player)drawTank(player.x,player.y);
+
+  // Нижняя подсказка
+  ctx.fillStyle="#8ca7bd";
+  ctx.font="11px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("TANKI JUMP",W/2,H-12);
+
+  ctx.restore();
+}
+
+function loop(time){
+  if(!running)return;
+  const dt=Math.min((time-lastTime)/1000,.035);
+  lastTime=time;
+  update(dt);
+  drawGame();
+  if(running)animationId=requestAnimationFrame(loop);
+}
+
+// Клавиатура
+document.addEventListener("keydown",e=>{
+  if(["ArrowLeft","ArrowRight","a","A","d","D"].includes(e.key)){
+    e.preventDefault();
+  }
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")left=true;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")right=true;
+});
+
+document.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")left=false;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")right=false;
+});
+
+function bindControl(id,direction){
+  const button=$(id);
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    if(direction==="left")left=true;
+    else right=true;
+    button.setPointerCapture(e.pointerId);
+  });
+  const release=e=>{
+    if(direction==="left")left=false;
+    else right=false;
+  };
+  button.addEventListener("pointerup",release);
+  button.addEventListener("pointercancel",release);
+  button.addEventListener("lostpointercapture",release);
+}
+
+bindControl("leftButton","left");
+bindControl("rightButton","right");
+
+$("startGame").addEventListener("click",startGame);
+
+resetGame();
+drawGame();
 </script>
 </body>
 </html>
