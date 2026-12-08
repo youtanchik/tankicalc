@@ -4,83 +4,613 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tanki Calc</title>
+<meta name="theme-color" content="#0b1018">
+<title>Tanki Calc — Калькулятор улучшений</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101722;color:#f1f5f9;font-family:Arial,sans-serif;padding:24px}
-main{max-width:620px;margin:35px auto;background:#1b2736;padding:26px;border-radius:18px}
-h1{text-align:center;margin:0;color:#66b8ff}
-.sub{text-align:center;color:#91a2b7;margin:8px 0 28px}
-label{display:block;margin:17px 0 8px;color:#b8c8d9}
-select,input{width:100%;padding:13px;border:1px solid #40516a;border-radius:9px;background:#111c2a;color:white;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:9px;background:#2588dc;color:white;font-size:16px;font-weight:bold}
-.result{margin-top:24px;padding:18px;background:#111c2a;border-radius:12px}
-.amount{display:flex;justify-content:space-between;margin:13px 0;font-size:18px}
-.crystal{color:#65c5ff}.ruby{color:#ff7189}
-.note{font-size:12px;color:#91a2b7;line-height:1.5;margin-top:18px}
-@media(max-width:480px){
-body{padding:12px}
-main{margin:12px auto;padding:18px}
-.amount{font-size:16px}
+:root{
+  --bg:#0b1018;
+  --panel:#141e2b;
+  --panel2:#101925;
+  --border:#263548;
+  --text:#edf3fa;
+  --muted:#8798ad;
+  --orange:#ff9638;
+  --orange2:#e97820;
+  --blue:#59baff;
+  --ruby:#ff7189;
+  --green:#51d6a0;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:30px 16px;
+  background:
+    radial-gradient(ellipse at 50% -20%,#1d3349 0%,transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+button,
+input,
+select{
+  font:inherit;
+}
+
+.page{
+  max-width:760px;
+  margin:0 auto;
+}
+
+/* Верхняя панель */
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:25px;
+  gap:15px;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo-mark{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:linear-gradient(145deg,var(--orange),var(--orange2));
+  color:#17120e;
+  font-size:23px;
+  font-weight:900;
+  box-shadow:0 5px 22px #ff96382b;
+}
+
+.logo-name{
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo-name span{
+  color:var(--orange);
+}
+
+.version{
+  padding:7px 11px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+/* Заголовок */
+
+.intro{
+  margin-bottom:24px;
+}
+
+.intro h1{
+  margin:0;
+  font-size:29px;
+  line-height:1.2;
+  letter-spacing:-.7px;
+}
+
+.intro p{
+  margin:9px 0 0;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+}
+
+/* Основная карточка */
+
+.calculator{
+  overflow:hidden;
+  background:linear-gradient(145deg,#172332,#121c29);
+  border:1px solid var(--border);
+  border-radius:19px;
+  box-shadow:0 18px 55px #00000035;
+}
+
+.card-head{
+  padding:20px 23px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.card-title{
+  font-size:16px;
+  font-weight:800;
+}
+
+.card-subtitle{
+  margin-top:5px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.status{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--green);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.status-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 9px #51d6a080;
+}
+
+.card-body{
+  padding:22px 23px;
+}
+
+/* Поля */
+
+.section-label{
+  display:block;
+  margin:0 0 10px;
+  color:#b8c7d8;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+}
+
+.field{
+  margin-bottom:21px;
+}
+
+select,
+input{
+  width:100%;
+  min-height:48px;
+  padding:0 14px;
+  border:1px solid #35465b;
+  border-radius:10px;
+  outline:none;
+  background:#0e1723;
+  color:var(--text);
+  font-size:15px;
+  transition:border-color .2s,box-shadow .2s;
+}
+
+select:focus,
+input:focus{
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px #ff96381c;
+}
+
+select{
+  cursor:pointer;
+}
+
+input{
+  appearance:textfield;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button{
+  appearance:none;
+}
+
+/* Категории */
+
+.category-switch{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:23px;
+}
+
+.category-option{
+  min-height:49px;
+  border:1px solid #35465b;
+  border-radius:10px;
+  background:#0e1723;
+  color:#aab9ca;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.category-option.active{
+  color:#fff;
+  border-color:var(--orange);
+  background:linear-gradient(135deg,#a84f1d,#713817);
+  box-shadow:0 4px 18px #ff96381c;
+}
+
+/* Сетка полей */
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.grid .field{
+  min-width:0;
+}
+
+/* Разделитель */
+
+.section-divider{
+  height:1px;
+  background:var(--border);
+  margin:5px 0 22px;
+}
+
+/* Скидка */
+
+.discount-wrap{
+  position:relative;
+}
+
+.discount-wrap input{
+  padding-right:45px;
+}
+
+.percent{
+  position:absolute;
+  right:15px;
+  top:15px;
+  color:var(--orange);
+  font-weight:800;
+}
+
+/* Кнопка */
+
+.calculate-button{
+  width:100%;
+  min-height:54px;
+  margin-top:4px;
+  border:0;
+  border-radius:11px;
+  background:linear-gradient(135deg,#ffad4d,#f07825);
+  color:#20140b;
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:.3px;
+  cursor:pointer;
+  box-shadow:0 7px 22px #f0782530;
+  transition:transform .15s,filter .15s;
+}
+
+.calculate-button:hover{
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+}
+
+.calculate-button:active{
+  transform:translateY(1px);
+}
+
+/* Результат */
+
+.result{
+  margin-top:20px;
+  padding:20px;
+  border:1px solid #34465b;
+  border-radius:14px;
+  background:
+    radial-gradient(ellipse at 100% 0%,#263d5433,transparent 65%),
+    #0d1621;
+}
+
+.result-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:17px;
+}
+
+.result-title{
+  font-size:14px;
+  font-weight:800;
+}
+
+.result-tag{
+  color:var(--green);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+}
+
+.result-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 0;
+  border-top:1px solid #253345;
+}
+
+.result-label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#b9c8d8;
+  font-size:14px;
+}
+
+.currency-icon{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  font-size:18px;
+  font-weight:900;
+}
+
+.crystal-icon{
+  color:var(--blue);
+  background:#59baff17;
+}
+
+.ruby-icon{
+  color:var(--ruby);
+  background:#ff718917;
+}
+
+.result-value{
+  font-size:23px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+
+.crystal-value{
+  color:var(--blue);
+}
+
+.ruby-value{
+  color:var(--ruby);
+}
+
+.note{
+  margin-top:15px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  text-align:center;
+}
+
+/* Нижняя часть */
+
+.footer{
+  padding:19px 10px 0;
+  color:#64758a;
+  font-size:11px;
+  line-height:1.6;
+  text-align:center;
+}
+
+/* Мобильная версия */
+
+@media(max-width:520px){
+  body{
+    padding:17px 11px;
+  }
+
+  .header{
+    margin-bottom:23px;
+  }
+
+  .logo-name{
+    font-size:18px;
+  }
+
+  .logo-mark{
+    width:39px;
+    height:39px;
+  }
+
+  .intro h1{
+    font-size:25px;
+  }
+
+  .intro p{
+    font-size:13px;
+  }
+
+  .card-head{
+    padding:17px;
+  }
+
+  .card-body{
+    padding:17px;
+  }
+
+  .grid{
+    gap:10px;
+  }
+
+  .section-label{
+    font-size:11px;
+  }
+
+  select,
+  input{
+    min-height:46px;
+    padding-left:10px;
+    font-size:14px;
+  }
+
+  .result{
+    padding:16px;
+  }
+
+  .result-value{
+    font-size:20px;
+  }
+}
+
+@media(max-width:350px){
+  .grid{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+
+  .version{
+    display:none;
+  }
 }
 </style>
 </head>
+
 <body>
-<main>
-<h1>TANKI CALC</h1>
-<div class="sub">Калькулятор стоимости улучшений</div>
+<div class="page">
 
-<label>Категория</label>
-<select id="category">
-<option value="hull">Корпуса</option>
-<option value="weapon">Пушки</option>
-</select>
+  <header class="header">
+    <div class="logo">
+      <div class="logo-mark">T</div>
+      <div class="logo-name">TANKI <span>CALC</span></div>
+    </div>
+    <div class="version">Upgrade calculator</div>
+  </header>
 
-<label>Оборудование</label>
-<select id="item"></select>
+  <section class="intro">
+    <h1>Калькулятор улучшений</h1>
+    <p>Рассчитай стоимость прокачки оборудования в Tanki Online.</p>
+  </section>
 
-<div class="grid">
-<div>
-<label>Начальная модификация</label>
-<select id="fromMk"></select>
-</div>
-<div>
-<label>Конечная модификация</label>
-<select id="toMk"></select>
-</div>
-</div>
+  <main class="calculator">
 
-<div class="grid">
-<div>
-<label>Начальный шаг</label>
-<select id="fromStep"></select>
-</div>
-<div>
-<label>Конечный шаг</label>
-<select id="toStep"></select>
-</div>
-</div>
+    <div class="card-head">
+      <div>
+        <div class="card-title">Настройка улучшения</div>
+        <div class="card-subtitle">Выбери оборудование и уровень прокачки</div>
+      </div>
+      <div class="status">
+        <span class="status-dot"></span>
+        Готов к расчёту
+      </div>
+    </div>
 
-<label>Скидка (%)</label>
-<input id="discount" type="number" min="0" max="100" value="0">
+    <div class="card-body">
 
-<button id="calculate">Рассчитать стоимость</button>
+      <label class="section-label">Категория оборудования</label>
 
-<div class="result">
-<strong>Стоимость улучшений</strong>
-<div class="amount crystal">
-<span>💎 Кристаллы</span><strong id="crystals">0</strong>
-</div>
-<div class="amount ruby">
-<span>♦️ Рубины</span><strong id="rubies">0</strong>
-</div>
-</div>
+      <div class="category-switch">
+        <button type="button" class="category-option active" id="hullButton">
+          ◈ Корпуса
+        </button>
+        <button type="button" class="category-option" id="weaponButton">
+          ⚙ Пушки
+        </button>
+      </div>
 
-<div class="note" id="note">
-Выберите оборудование и диапазон улучшений.
+      <div class="field">
+        <label class="section-label" for="item">Оборудование</label>
+        <select id="item"></select>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <label class="section-label">Диапазон модификаций</label>
+
+      <div class="grid">
+        <div class="field">
+          <label class="section-label" for="fromMk">От модификации</label>
+          <select id="fromMk"></select>
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="toMk">До модификации</label>
+          <select id="toMk"></select>
+        </div>
+      </div>
+
+      <label class="section-label">Диапазон шагов</label>
+
+      <div class="grid">
+        <div class="field">
+          <label class="section-label" for="fromStep">Начальный шаг</label>
+          <select id="fromStep"></select>
+        </div>
+
+        <div class="field">
+          <label class="section-label" for="toStep">Конечный шаг</label>
+          <select id="toStep"></select>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <div class="field">
+        <label class="section-label" for="discount">Скидка</label>
+        <div class="discount-wrap">
+          <input id="discount" type="number" min="0" max="100" value="0">
+          <span class="percent">%</span>
+        </div>
+      </div>
+
+      <button class="calculate-button" id="calculate">
+        РАССЧИТАТЬ СТОИМОСТЬ →
+      </button>
+
+      <section class="result">
+        <div class="result-heading">
+          <div class="result-title">Стоимость улучшений</div>
+          <div class="result-tag">Итог</div>
+        </div>
+
+        <div class="result-row">
+          <div class="result-label">
+            <div class="currency-icon crystal-icon">◆</div>
+            <span>Кристаллы</span>
+          </div>
+          <div class="result-value crystal-value" id="crystals">0</div>
+        </div>
+
+        <div class="result-row">
+          <div class="result-label">
+            <div class="currency-icon ruby-icon">♦</div>
+            <span>Рубины</span>
+          </div>
+          <div class="result-value ruby-value" id="rubies">0</div>
+        </div>
+      </section>
+
+      <div class="note" id="note">
+        Выбери оборудование и диапазон улучшений.
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    TANKI CALC · Калькулятор стоимости улучшений<br>
+    Расчёты основаны на таблицах цен оборудования.
+  </footer>
+
 </div>
-</main>
 
 <script>
 // Все цены указаны в порядке:
@@ -144,7 +674,6 @@ const weaponNames = [
 ];
 
 // Формируем общую базу цен.
-// Каждая модель использует одинаковый прайс своей категории.
 const prices = {
   hull: Object.fromEntries(
     hullNames.map(name => [name, hullPrices])
@@ -156,12 +685,27 @@ const prices = {
 
 const $ = id => document.getElementById(id);
 
-const category = $("category");
+const category = {value:"hull"};
 const item = $("item");
 const fromMk = $("fromMk");
 const toMk = $("toMk");
 const fromStep = $("fromStep");
 const toStep = $("toStep");
+
+const hullButton = $("hullButton");
+const weaponButton = $("weaponButton");
+
+function setCategory(value){
+  category.value = value;
+
+  hullButton.classList.toggle("active",value==="hull");
+  weaponButton.classList.toggle("active",value==="weapon");
+
+  fillItems();
+}
+
+hullButton.addEventListener("click",()=>setCategory("hull"));
+weaponButton.addEventListener("click",()=>setCategory("weapon"));
 
 function fillItems(){
   item.innerHTML = "";
@@ -291,7 +835,6 @@ function calculate(){
     "Расчёт выполнен. Скидка: "+discount+"%.";
 }
 
-category.addEventListener("change",fillItems);
 item.addEventListener("change",fillMods);
 fromMk.addEventListener("change",fillSteps);
 toMk.addEventListener("change",fillSteps);
