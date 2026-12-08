@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanki Calc</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101722;color:#f1f5f9;font-family:Arial,sans-serif;padding:24px}
+main{max-width:620px;margin:35px auto;background:#1b2736;padding:26px;border-radius:18px}
+h1{text-align:center;margin:0;color:#66b8ff}
+.sub{text-align:center;color:#91a2b7;margin:8px 0 28px}
+label{display:block;margin:17px 0 8px;color:#b8c8d9}
+select,input{width:100%;padding:13px;border:1px solid #40516a;border-radius:9px;background:#111c2a;color:white;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:9px;background:#2588dc;color:white;font-size:16px;font-weight:bold}
+.result{margin-top:24px;padding:18px;background:#111c2a;border-radius:12px}
+.amount{display:flex;justify-content:space-between;margin:13px 0;font-size:18px}
+.crystal{color:#65c5ff}.ruby{color:#ff7189}
+.note{font-size:12px;color:#91a2b7;line-height:1.5;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>TANKI CALC</h1>
+<div class="sub">Калькулятор стоимости улучшений</div>
+
+<label>Категория</label>
+<select id="category">
+<option value="hull">Корпуса</option>
+<option value="weapon">Пушки</option>
+</select>
+
+<label>Оборудование</label>
+<select id="item"></select>
+
+<div class="grid">
+<div>
+<label>Начальная модификация</label>
+<select id="fromMk"></select>
+</div>
+<div>
+<label>Конечная модификация</label>
+<select id="toMk"></select>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Начальный шаг</label>
+<select id="fromStep"></select>
+</div>
+<div>
+<label>Конечный шаг</label>
+<select id="toStep"></select>
+</div>
+</div>
+
+<label>Скидка (%)</label>
+<input id="discount" type="number" min="0" max="100" value="0">
+
+<button id="calculate">Рассчитать стоимость</button>
+
+<div class="result">
+<strong>Стоимость улучшений</strong>
+<div class="amount crystal">
+<span>💎 Кристаллы</span><strong id="crystals">0</strong>
+</div>
+<div class="amount ruby">
+<span>♦️ Рубины</span><strong id="rubies">0</strong>
+</div>
+</div>
+<div class="note" id="note">
+Выберите оборудование и диапазон улучшений.
+</div>
+</main>
+
+<script>
+// Цены указаны в порядке: кристаллы, рубины.
+// Каждый элемент массива соответствует одному шагу улучшения.
+const prices = {
+hull: {
+  "Васп": {
+    1: [[100,10],[1000,100],[1900,190]],
+    2: [[1000,50],[2000,100],[3000,150],[4000,200],[5000,250]],
+    3: [[1000,25],[1930,75],[2860,125],[3790,175],[4710,225],[5640,275],[6570,325],[7500,375]],
+    4: [[1000,50],[2110,106],[3220,161],[4330,217],[5440,272],[6560,328],[7670,383],[8780,439],[9890,494],[11000,550]],
+    6: [[3000,150],[4410,218],[5820,286],[7230,355],[8640,423],[10050,491],[11450,559],[12860,627],[14270,695],[15680,764],[17090,832],[18500,900]],
+    7: [[5000,125],[6520,163],[8030,201],[9550,239],[11060,277],[12580,314],[14090,352],[15610,390],[17130,428],[18640,466],[20160,504],[21670,542],[23190,580],[24710,618],[26220,656],[27740,693],[29250,731],[30770,769],[32280,807],[33800,845]]
+  }
+},
+weapon: {
+  "Огнемёт": {
+    1: [[100,10],[1000,100],[1900,190]],
+    2: [[1000,50],[2000,100],[3000,150],[4000,200],[5000,250]],
+    3: [[1000,50],[2140,107],[3290,164],[4430,221],[5570,279],[6710,336],[7860,393],[9000,450]],
+    4: [[1000,50],[2330,117],[3670,183],[5000,250],[6330,317],[7670,383],[9000,450],[10330,517],[11670,583],[13000,650]],
+    5: [[1000,50],[2800,140],[4600,230],[6400,320],[8200,410],[10000,500],[11800,590],[13600,680],[15400,770],[17200,860],[19000,950]],
+    6: [[3000,150],[4730,236],[6450,323],[8180,409],[9910,495],[11640,582],[13360,668],[15090,755],[16820,841],[18550,927],[20270,1014],[22000,1100]],
+    7: [[5000,125],[6870,172],[8750,219],[10620,266],[12490,312],[14370,359],[16240,406],[18120,453],[19990,500],[21860,547],[23740,593],[25610,640],[27480,687],[29360,734],[31230,781],[33110,828],[34980,874],[36850,921],[38730,968],[40600,1015]]
+  }
+}
+};
+
+const $ = id => document.getElementById(id);
+const category = $("category");
+const item = $("item");
+const fromMk = $("fromMk");
+const toMk = $("toMk");
+const fromStep = $("fromStep");
+const toStep = $("toStep");
+
+function fillItems(){
+  item.innerHTML = "";
+  Object.keys(prices[category.value]).forEach(name => {
+    item.add(new Option(name,name));
+  });
+  fillMods();
+}
+
+function fillMods(){
+  const mods = Object.keys(prices[category.value][item.value]).map(Number).sort((a,b)=>a-b);
+  fromMk.innerHTML = "";
+  toMk.innerHTML = "";
+  mods.forEach(m=>{
+    fromMk.add(new Option("МК"+m,m));
+    toMk.add(new Option("МК"+m,m));
+  });
+  fromMk.value = mods[0];
+  toMk.value = mods[mods.length-1];
+  fillSteps();
+}
+
+function fillSteps(){
+  const data = prices[category.value][item.value];
+  const a = data[fromMk.value] || [];
+  const b = data[toMk.value] || [];
+  fromStep.innerHTML = "";
+  toStep.innerHTML = "";
+  for(let i=0;i<=a.length;i++) fromStep.add(new Option(i===0?"До улучшений":"Шаг "+i,i));
+  for(let i=0;i<=b.length;i++) toStep.add(new Option(i===0?"До улучшений":"Шаг "+i,i));
+  fromStep.value = 0;
+  toStep.value = b.length;
+}
+
+function calculate(){
+  const data = prices[category.value][item.value];
+  const startMk = Number(fromMk.value);
+  const endMk = Number(toMk.value);
+  const startStep = Number(fromStep.value);
+  const endStep = Number(toStep.value);
+  const discount = Math.max(0,Math.min(100,Number($("discount").value)||0));
+
+  const mods = Object.keys(data).map(Number).sort((a,b)=>a-b);
+  const startIndex = mods.indexOf(startMk);
+  const endIndex = mods.indexOf(endMk);
+
+  if(endIndex < startIndex || (startMk===endMk && endStep<startStep)){
+    $("note").textContent="Конечный уровень должен быть выше начального.";
+    return;
+  }
+
+  let crystals=0, rubies=0;
+  mods.forEach((mk,index)=>{
+    if(index<startIndex || index>endIndex) return;
+    const steps=data[mk];
+    steps.forEach((price,i)=>{
+      const step=i+1;
+      const include =
+        (index===startIndex && index===endIndex)
+          ? step>startStep && step<=endStep
+          : (index===startIndex ? step>startStep :
+             index===endIndex ? step<=endStep : true);
+      if(include){crystals+=price[0];rubies+=price[1];}
+    });
+  });
+
+  crystals=Math.round(crystals*(1-discount/100));
+  rubies=Math.round(rubies*(1-discount/100));
+  $("crystals").textContent=crystals.toLocaleString("ru-RU");
+  $("rubies").textContent=rubies.toLocaleString("ru-RU");
+  $("note").textContent="Расчёт выполнен. Скидка: "+discount+"%.";
+}
+
+category.addEventListener("change",fillItems);
+item.addEventListener("change",fillMods);
+fromMk.addEventListener("change",fillSteps);
+toMk.addEventListener("change",fillSteps);
+$("calculate").addEventListener("click",calculate);
+
+fillItems();
+</script>
+</body>
+</html>
